@@ -1178,6 +1178,12 @@ document.getElementById('calNext').onclick = () => {
 };
 
 // ── Init ──
+// Pre-load bot token if not already saved
+if (!settings.botToken) {
+  settings.botToken = '8842806911:AAHWpAl1cVKdJQnLC4r1My6HW0zj6tYvxBg';
+  saveSettings();
+}
+
 initAddForm();
 renderHome();
 
