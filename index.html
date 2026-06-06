@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🏠 Семейный штаб</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --primary: #7c3aed;
+    --primary-light: #ede9fe;
+    --bg: #f7f5f0;
+    --card: #ffffff;
+    --text: #1e1b4b;
+    --text2: #6b7280;
+    --mom: #be185d;
+    --alikhan: #2563eb;
+    --sara: #0d9488;
+    --mariyam: #9333ea;
+    --radius-card: 14px;
+    --radius-el: 10px;
+    --radius-chip: 20px;
+  }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Nunito Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ── Header ── */
+  .app-header {
+    background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+    color: #fff;
+    padding: 18px 20px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(124,58,237,.25);
+  }
+  .app-header h1 { font-family: 'Nunito', sans-serif; font-size: 20px; font-weight: 900; }
+  .app-header p { font-size: 13px; opacity: .8; margin-top: 2px; }
+
+  /* ── Who Bar ── */
+  .who-bar {
+    background: #fff;
+    padding: 10px 16px;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    border-bottom: 1px solid #ede9fe;
+    scrollbar-width: none;
+  }
+  .who-bar::-webkit-scrollbar { display: none; }
+  .who-chip {
+    flex-shrink: 0;
+    padding: 6px 14px;
+    border-radius: var(--radius-chip);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    background: var(--primary-light);
+    color: var(--primary);
+    transition: all .2s;
+    font-family: 'Nunito Sans', sans-serif;
+  }
+  .who-chip.active { background: var(--primary); color: #fff; }
+
+  /* ── Main content ── */
+  .content {
+    flex: 1;
+    padding: 16px;
+    padding-bottom: 80px;
+    overflow-y: auto;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ── Bottom Nav ── */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 480px;
+    background: #fff;
+    border-top: 1px solid #e5e7eb;
+    display: flex;
+    z-index: 200;
+    box-shadow: 0 -4px 16px rgba(0,0,0,.06);
+  }
+  .nav-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 4px 10px;
+    gap: 3px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-family: 'Nunito Sans', sans-serif;
+    color: var(--text2);
+    font-size: 10px;
+    font-weight: 600;
+    transition: color .2s;
+  }
+  .nav-btn .icon { font-size: 20px; }
+  .nav-btn.active { color: var(--primary); }
+
+  /* ── Cards ── */
+  .section-title {
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text);
+    margin: 16px 0 10px;
+  }
+  .section-title:first-child { margin-top: 0; }
+
+  .event-card {
+    background: var(--card);
+    border-radius: var(--radius-card);
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06);
+    position: relative;
+    overflow: hidden;
+  }
+  .event-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: var(--ev-color, #7c3aed);
+    border-radius: 4px 0 0 4px;
+  }
+  .ev-time {
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--primary);
+    min-width: 46px;
+  }
+  .ev-body { flex: 1; min-width: 0; }
+  .ev-name {
+    font-weight: 700;
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ev-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; align-items: center; }
+  .ev-tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+    color: #fff;
+  }
+  .ev-tag.date-tag { background: #e5e7eb; color: #374151; }
+  .ev-tag.notif-tag { background: #fef3c7; color: #d97706; }
+  .ev-del {
+    border: none;
+    background: #fee2e2;
+    color: #ef4444;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* ── Greeting Card ── */
+  .greet-card {
+    background: linear-gradient(135deg, #7c3aed, #a855f7);
+    color: #fff;
+    border-radius: var(--radius-card);
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 16px rgba(124,58,237,.3);
+  }
+  .greet-card h2 { font-family: 'Nunito', sans-serif; font-size: 22px; font-weight: 900; }
+  .greet-card p { font-size: 14px; opacity: .85; margin-top: 4px; }
+
+  /* ── Empty state ── */
+  .empty {
+    text-align: center;
+    padding: 32px 20px;
+    color: var(--text2);
+  }
+  .empty .emo { font-size: 40px; display: block; margin-bottom: 10px; }
+  .empty p { font-size: 14px; }
+
+  /* ── Calendar ── */
+  .cal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .cal-header h2 { font-family: 'Nunito', sans-serif; font-size: 18px; font-weight: 800; }
+  .cal-nav {
+    background: var(--primary-light);
+    color: var(--primary);
+    border: none;
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cal-grid {
+    background: #fff;
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  }
+  .cal-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    background: var(--primary-light);
+  }
+  .cal-weekdays span {
+    text-align: center;
+    padding: 8px 0;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .cal-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+    padding: 8px;
+  }
+  .cal-day {
+    aspect-ratio: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    position: relative;
+    transition: all .15s;
+  }
+  .cal-day.empty { cursor: default; }
+  .cal-day.weekend { color: #ef4444; }
+  .cal-day.today { background: var(--primary); color: #fff; }
+  .cal-day.selected:not(.today) { background: var(--primary-light); color: var(--primary); }
+  .cal-day .dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: #ec4899;
+    position: absolute;
+    bottom: 2px;
+  }
+  .cal-day.today .dot { background: #fff; }
+
+  /* ── Kids tab ── */
+  .kid-card {
+    background: #fff;
+    border-radius: var(--radius-card);
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  }
+  .kid-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .kid-avatar {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    color: #fff;
+  }
+  .kid-name { font-family: 'Nunito', sans-serif; font-size: 17px; font-weight: 800; }
+  .kid-count { font-size: 12px; color: var(--text2); }
+
+  /* ── Add form ── */
+  .form-group { margin-bottom: 16px; }
+  .form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text2);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+  .form-input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid #e5e7eb;
+    border-radius: var(--radius-el);
+    font-size: 15px;
+    font-family: 'Nunito Sans', sans-serif;
+    outline: none;
+    transition: border-color .2s;
+    background: #fff;
+  }
+  .form-input:focus { border-color: var(--primary); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .type-btns { display: flex; gap: 10px; }
+  .type-btn {
+    flex: 1;
+    padding: 12px 8px;
+    border: 2px solid #e5e7eb;
+    border-radius: var(--radius-el);
+    background: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Nunito Sans', sans-serif;
+    text-align: center;
+    transition: all .2s;
+    color: var(--text);
+  }
+  .type-btn.active { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+
+  .kids-select { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+  .kid-chip {
+    padding: 8px 16px;
+    border-radius: var(--radius-chip);
+    border: 2px solid #e5e7eb;
+    background: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Nunito Sans', sans-serif;
+    transition: all .2s;
+  }
+  .kid-chip.selected { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+
+  .voice-btn {
+    width: 100%;
+    padding: 12px;
+    border: 2px dashed var(--primary);
+    border-radius: var(--radius-el);
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Nunito Sans', sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    transition: all .2s;
+  }
+  .voice-btn.recording {
+    background: #fee2e2;
+    border-color: #ef4444;
+    color: #ef4444;
+    animation: pulse 1s infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .6; } }
+
+  .info-box {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: var(--radius-el);
+    padding: 12px 14px;
+    font-size: 13px;
+    color: #1d4ed8;
+    margin-bottom: 16px;
+  }
+
+  .save-btn {
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(135deg, #7c3aed, #5b21b6);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-el);
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    box-shadow: 0 4px 14px rgba(124,58,237,.4);
+    transition: opacity .2s;
+  }
+  .save-btn:active { opacity: .85; }
+
+  /* ── Settings ── */
+  .settings-section {
+    background: #fff;
+    border-radius: var(--radius-card);
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  }
+  .settings-section h3 {
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .step-list { list-style: none; counter-reset: step; }
+  .step-list li {
+    counter-increment: step;
+    padding: 8px 0 8px 36px;
+    position: relative;
+    font-size: 13px;
+    color: var(--text2);
+    border-bottom: 1px solid #f3f4f6;
+  }
+  .step-list li:last-child { border-bottom: none; }
+  .step-list li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 8px;
+    width: 24px; height: 24px;
+    background: var(--primary);
+    color: #fff;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .secondary-btn {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid var(--primary);
+    background: var(--primary-light);
+    color: var(--primary);
+    border-radius: var(--radius-el);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Nunito Sans', sans-serif;
+    margin-top: 10px;
+    transition: all .2s;
+  }
+  .secondary-btn:hover { background: var(--primary); color: #fff; }
+  .status-dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #d1d5db;
+    margin-right: 6px;
+  }
+  .status-dot.ok { background: #22c55e; }
+  .status-dot.err { background: #ef4444; }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed;
+    bottom: 88px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #1e1b4b;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    transition: all .3s cubic-bezier(.34,1.56,.64,1);
+    z-index: 1000;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ── Popup ── */
+  .popup-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.5);
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .3s;
+  }
+  .popup-overlay.show { opacity: 1; pointer-events: all; }
+  .popup-card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 28px 24px;
+    max-width: 320px;
+    width: 100%;
+    text-align: center;
+    transform: scale(.9);
+    transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+  }
+  .popup-overlay.show .popup-card { transform: scale(1); }
+  .popup-card .popup-emo { font-size: 48px; display: block; margin-bottom: 12px; }
+  .popup-card h3 { font-family: 'Nunito', sans-serif; font-size: 20px; font-weight: 900; margin-bottom: 8px; }
+  .popup-card p { font-size: 14px; color: var(--text2); margin-bottom: 20px; line-height: 1.5; }
+  .popup-ok {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 24px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    width: 100%;
+  }
+
+  /* ── Notif permission ── */
+  .notif-status {
+    font-size: 13px;
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text2);
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="app-header">
+  <h1>🏠 Семейный штаб</h1>
+  <p id="headerSub">Семейный календарь</p>
+</header>
+
+<!-- Who Bar -->
+<div class="who-bar" id="whoBar">
+  <button class="who-chip active" data-who="all">🏠 Все</button>
+  <button class="who-chip" data-who="mom">👩 Мама</button>
+  <button class="who-chip" data-who="alikhan">⚡ Алихан</button>
+  <button class="who-chip" data-who="sara">🌸 Сара</button>
+  <button class="who-chip" data-who="mariyam">🌺 Мариям</button>
+</div>
+
+<!-- Content -->
+<main class="content">
+
+  <!-- HOME TAB -->
+  <div class="tab-panel active" id="tab-home">
+    <div class="greet-card">
+      <h2 id="greeting">Доброе утро 👋</h2>
+      <p id="greetSub">Загрузка...</p>
+    </div>
+    <div id="homeEvents"></div>
+  </div>
+
+  <!-- CALENDAR TAB -->
+  <div class="tab-panel" id="tab-cal">
+    <div class="cal-header">
+      <button class="cal-nav" id="calPrev">‹</button>
+      <h2 id="calTitle"></h2>
+      <button class="cal-nav" id="calNext">›</button>
+    </div>
+    <div class="cal-grid">
+      <div class="cal-weekdays">
+        <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span>
+        <span style="color:#ef4444">Сб</span><span style="color:#ef4444">Вс</span>
+      </div>
+      <div class="cal-days" id="calDays"></div>
+    </div>
+    <div id="calEvents"></div>
+  </div>
+
+  <!-- KIDS TAB -->
+  <div class="tab-panel" id="tab-kids">
+    <div id="kidsContent"></div>
+  </div>
+
+  <!-- ADD TAB -->
+  <div class="tab-panel" id="tab-add">
+    <button class="voice-btn" id="voiceBtn">🎙️ Голосовой ввод</button>
+
+    <div class="form-group">
+      <label class="form-label">Название</label>
+      <input class="form-input" type="text" id="evName" placeholder="Например: Карате">
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Дата</label>
+        <input class="form-input" type="date" id="evDate">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Время</label>
+        <input class="form-input" type="time" id="evTime" value="10:00">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Тип</label>
+      <div class="type-btns">
+        <button class="type-btn active" data-type="kid">Занятие ребёнка 👧👦</button>
+        <button class="type-btn" data-type="mom">Моя задача 👩</button>
+      </div>
+    </div>
+
+    <div class="form-group" id="kidsSelectGroup">
+      <label class="form-label">Для кого</label>
+      <div class="kids-select">
+        <button class="kid-chip" data-kid="alikhan">⚡ Алихан</button>
+        <button class="kid-chip" data-kid="sara">🌸 Сара</button>
+        <button class="kid-chip" data-kid="mariyam">🌺 Мариям</button>
+      </div>
+    </div>
+
+    <div class="info-box">🔔 Уведомление придёт за 1 час всем участникам</div>
+
+    <button class="save-btn" id="saveBtn">✅ Сохранить</button>
+  </div>
+
+  <!-- SETTINGS TAB -->
+  <div class="tab-panel" id="tab-settings">
+    <div class="settings-section">
+      <h3>🤖 Уведомления в Telegram</h3>
+      <ol class="step-list">
+        <li>Откройте Telegram и найдите <b>@BotFather</b></li>
+        <li>Отправьте <b>/newbot</b>, придумайте имя и username для бота</li>
+        <li>Скопируйте токен и вставьте ниже. Для получения Chat ID напишите боту любое сообщение, затем откройте: <b>api.telegram.org/bot{TOKEN}/getUpdates</b></li>
+      </ol>
+      <div class="form-group" style="margin-top:14px">
+        <label class="form-label">Токен бота</label>
+        <input class="form-input" type="text" id="botToken" placeholder="123456:ABC-DEF...">
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <h3>👥 Chat ID участников</h3>
+      <div class="form-group">
+        <label class="form-label">👩 Мама</label>
+        <input class="form-input" type="text" id="chatMom" placeholder="-100...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">⚡ Алихан</label>
+        <input class="form-input" type="text" id="chatAlikhan" placeholder="-100...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">🌸 Сара</label>
+        <input class="form-input" type="text" id="chatSara" placeholder="-100...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">🌺 Мариям</label>
+        <input class="form-input" type="text" id="chatMariyam" placeholder="-100...">
+      </div>
+      <button class="save-btn" id="saveSettings">💾 Сохранить настройки</button>
+      <button class="secondary-btn" id="testTelegram">📨 Тестовое сообщение всем</button>
+      <div class="notif-status">
+        <span class="status-dot" id="tgStatusDot"></span>
+        <span id="tgStatusText">Не настроено</span>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <h3>🔔 Уведомления браузера</h3>
+      <button class="secondary-btn" id="requestNotif">Разрешить уведомления</button>
+      <div class="notif-status">
+        <span class="status-dot" id="notifDot"></span>
+        <span id="notifText">Проверяем...</span>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- Bottom Nav -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="home">
+    <span class="icon">🏠</span><span>Главная</span>
+  </button>
+  <button class="nav-btn" data-tab="cal">
+    <span class="icon">📅</span><span>Календарь</span>
+  </button>
+  <button class="nav-btn" data-tab="kids">
+    <span class="icon">👦</span><span>Дети</span>
+  </button>
+  <button class="nav-btn" data-tab="add">
+    <span class="icon">➕</span><span>Добавить</span>
+  </button>
+  <button class="nav-btn" data-tab="settings">
+    <span class="icon">⚙️</span><span>Настройки</span>
+  </button>
+</nav>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Popup -->
+<div class="popup-overlay" id="popup">
+  <div class="popup-card">
+    <span class="popup-emo">🔔</span>
+    <h3 id="popupTitle">Напоминание!</h3>
+    <p id="popupBody"></p>
+    <button class="popup-ok" onclick="closePopup()">Понял, спасибо!</button>
+  </div>
+</div>
+
+<script>
+// ── Constants ──
+const MEMBERS = {
+  mom:     { name: 'Мама',    emoji: '👩', color: '#be185d' },
+  alikhan: { name: 'Алихан',  emoji: '⚡', color: '#2563eb' },
+  sara:    { name: 'Сара',    emoji: '🌸', color: '#0d9488' },
+  mariyam: { name: 'Мариям', emoji: '🌺', color: '#9333ea' },
+};
+const KIDS = ['alikhan', 'sara', 'mariyam'];
+const STORAGE_KEY = 'fam_ev3';
+const SETTINGS_KEY = 'fam_settings';
+
+// ── State ──
+let events = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+let settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+let currentWho = 'all';
+let currentTab = 'home';
+let calDate = new Date();
+let calSelected = null;
+let evType = 'kid';
+let selectedKids = [];
+
+// ── Helpers ──
+function saveEvents() { localStorage.setItem(STORAGE_KEY, JSON.stringify(events)); }
+function saveSettings() { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); }
+
+function today() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function tomorrow() {
+  const d = new Date(); d.setDate(d.getDate()+1);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function fmtDate(dateStr) {
+  const [y,m,d] = dateStr.split('-');
+  const months = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+  return `${+d} ${months[+m-1]}`;
+}
+function dateBadge(dateStr) {
+  if (dateStr === today()) return 'Сегодня';
+  if (dateStr === tomorrow()) return 'Завтра';
+  return fmtDate(dateStr);
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+function showPopup(title, body) {
+  document.getElementById('popupTitle').textContent = title;
+  document.getElementById('popupBody').textContent = body;
+  document.getElementById('popup').classList.add('show');
+}
+function closePopup() { document.getElementById('popup').classList.remove('show'); }
+
+// ── Render event card ──
+function renderCard(ev, showDate = false) {
+  const color = ev.color || MEMBERS[ev.who[0]]?.color || '#7c3aed';
+  const names = ev.who.map(w => MEMBERS[w]?.emoji + ' ' + MEMBERS[w]?.name).join(', ');
+  const isKid = ev.who.some(w => KIDS.includes(w));
+  const dateBadgeHtml = showDate
+    ? `<span class="ev-tag date-tag">${dateBadge(ev.date)}</span>` : '';
+  const notifHtml = isKid ? `<span class="ev-tag notif-tag">🔔 за 1 ч</span>` : '';
+  const tagStyle = `background:${color}`;
+  return `
+    <div class="event-card" style="--ev-color:${color}">
+      <div class="ev-time">${ev.time}</div>
+      <div class="ev-body">
+        <div class="ev-name">${ev.name}</div>
+        <div class="ev-tags">
+          ${dateBadgeHtml}
+          <span class="ev-tag" style="${tagStyle}">${names}</span>
+          ${notifHtml}
+        </div>
+      </div>
+      <button class="ev-del" onclick="deleteEvent(${ev.id})">✕</button>
+    </div>`;
+}
+
+function deleteEvent(id) {
+  events = events.filter(e => e.id !== id);
+  saveEvents();
+  render();
+  showToast('🗑️ Событие удалено');
+}
+
+// ── HOME ──
+function renderHome() {
+  const h = new Date().getHours();
+  const greet = h < 12 ? 'Доброе утро 👋' : h < 18 ? 'Добрый день 👋' : 'Добрый вечер 👋';
+  document.getElementById('greeting').textContent = greet;
+
+  const todayEvs = events.filter(e => e.date === today() && (currentWho === 'all' || e.who.includes(currentWho)));
+  const subText = todayEvs.length === 0
+    ? 'Свободный день 😊'
+    : `${todayEvs.length} ${todayEvs.length === 1 ? 'событие' : 'событий'} сегодня`;
+  document.getElementById('greetSub').textContent = subText;
+
+  const tomEvs = events.filter(e => e.date === tomorrow() && (currentWho === 'all' || e.who.includes(currentWho)));
+
+  let html = '';
+  html += `<div class="section-title">📆 Сегодня</div>`;
+  if (todayEvs.length === 0) {
+    html += `<div class="empty"><span class="emo">😊</span><p>Свободный день!</p></div>`;
+  } else {
+    todayEvs.sort((a,b)=>a.time.localeCompare(b.time)).forEach(e => html += renderCard(e, false));
+  }
+  html += `<div class="section-title">🌙 Завтра</div>`;
+  if (tomEvs.length === 0) {
+    html += `<div class="empty"><span class="emo">✨</span><p>Никаких планов</p></div>`;
+  } else {
+    tomEvs.sort((a,b)=>a.time.localeCompare(b.time)).forEach(e => html += renderCard(e, false));
+  }
+  document.getElementById('homeEvents').innerHTML = html;
+}
+
+// ── CALENDAR ──
+function renderCalendar() {
+  const y = calDate.getFullYear(), m = calDate.getMonth();
+  const months = ['Январь','Февраль','Март','Апрель','Май','Июнь',
+                  'Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+  document.getElementById('calTitle').textContent = `${months[m]} ${y}`;
+
+  const first = new Date(y, m, 1);
+  let startDow = first.getDay(); // 0=Sun
+  startDow = startDow === 0 ? 6 : startDow - 1; // Mon=0
+  const daysInMonth = new Date(y, m+1, 0).getDate();
+  const td = today();
+
+  const eventDates = new Set(events.map(e => e.date));
+
+  let html = '';
+  for (let i = 0; i < startDow; i++) html += `<div class="cal-day empty"></div>`;
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dow = new Date(y, m, d).getDay();
+    const isWknd = dow === 0 || dow === 6;
+    const isToday = dateStr === td;
+    const isSel = calSelected === dateStr;
+    const hasDot = eventDates.has(dateStr);
+    const cls = ['cal-day', isWknd?'weekend':'', isToday?'today':'', isSel&&!isToday?'selected':''].filter(Boolean).join(' ');
+    html += `<div class="${cls}" onclick="calClick('${dateStr}')">${d}${hasDot?'<span class="dot"></span>':''}</div>`;
+  }
+  document.getElementById('calDays').innerHTML = html;
+
+  // Events list
+  let evList = [...events].sort((a,b)=>a.date.localeCompare(b.date)||a.time.localeCompare(b.time));
+  if (calSelected) evList = evList.filter(e => e.date === calSelected);
+  let evHtml = '';
+  if (calSelected) {
+    evHtml += `<div class="section-title">📌 ${dateBadge(calSelected)}</div>`;
+  } else {
+    evHtml += `<div class="section-title">📋 Все события</div>`;
+  }
+  if (evList.length === 0) {
+    evHtml += `<div class="empty"><span class="emo">📭</span><p>Нет событий</p></div>`;
+  } else {
+    evList.forEach(e => evHtml += renderCard(e, !calSelected));
+  }
+  document.getElementById('calEvents').innerHTML = evHtml;
+}
+function calClick(dateStr) {
+  calSelected = calSelected === dateStr ? null : dateStr;
+  renderCalendar();
+}
+
+// ── KIDS ──
+function renderKids() {
+  let html = '';
+  KIDS.forEach(kid => {
+    const m = MEMBERS[kid];
+    const kidEvs = events.filter(e => e.who.includes(kid)).sort((a,b)=>a.date.localeCompare(b.date)||a.time.localeCompare(b.time));
+    html += `<div class="kid-card">
+      <div class="kid-header">
+        <div class="kid-avatar" style="background:${m.color}">${m.emoji}</div>
+        <div>
+          <div class="kid-name">${m.name}</div>
+          <div class="kid-count">${kidEvs.length} занятий</div>
+        </div>
+      </div>`;
+    if (kidEvs.length === 0) {
+      html += `<div class="empty" style="padding:12px 0"><p>Занятий нет</p></div>`;
+    } else {
+      kidEvs.forEach(e => {
+        html += `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f3f4f6">
+          <div style="font-size:11px;color:#6b7280;min-width:56px">${fmtDate(e.date)}</div>
+          <div style="font-weight:700;font-size:14px;flex:1">${e.name}</div>
+          <span class="ev-tag notif-tag">🔔 за 1 ч</span>
+          <div style="font-family:'Nunito',sans-serif;font-weight:800;color:${m.color};font-size:14px">${e.time}</div>
+        </div>`;
+      });
+    }
+    html += `</div>`;
+  });
+  document.getElementById('kidsContent').innerHTML = html;
+}
+
+// ── ADD ──
+function initAddForm() {
+  // Set min date
+  const inp = document.getElementById('evDate');
+  inp.min = today();
+  if (!inp.value) inp.value = today();
+
+  // Type buttons
+  document.querySelectorAll('.type-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      evType = btn.dataset.type;
+      document.getElementById('kidsSelectGroup').style.display = evType === 'kid' ? 'block' : 'none';
+    };
+  });
+
+  // Kid chips
+  document.querySelectorAll('.kid-chip').forEach(chip => {
+    chip.onclick = () => {
+      chip.classList.toggle('selected');
+      const k = chip.dataset.kid;
+      if (chip.classList.contains('selected')) {
+        if (!selectedKids.includes(k)) selectedKids.push(k);
+      } else {
+        selectedKids = selectedKids.filter(x => x !== k);
+      }
+    };
+  });
+
+  // Voice
+  const voiceBtn = document.getElementById('voiceBtn');
+  let recognition = null;
+  if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    recognition = new SR();
+    recognition.lang = 'ru-RU';
+    recognition.onresult = e => {
+      document.getElementById('evName').value = e.results[0][0].transcript;
+      voiceBtn.classList.remove('recording');
+      voiceBtn.textContent = '🎙️ Голосовой ввод';
+    };
+    recognition.onend = () => {
+      voiceBtn.classList.remove('recording');
+      voiceBtn.textContent = '🎙️ Голосовой ввод';
+    };
+  }
+  voiceBtn.onclick = () => {
+    if (!recognition) { showToast('⚠️ Голосовой ввод не поддерживается'); return; }
+    voiceBtn.classList.add('recording');
+    voiceBtn.textContent = '🔴 Запись... (нажмите ещё раз)';
+    recognition.start();
+  };
+
+  // Save
+  document.getElementById('saveBtn').onclick = saveEvent;
+}
+
+function saveEvent() {
+  const name = document.getElementById('evName').value.trim();
+  const date = document.getElementById('evDate').value;
+  const time = document.getElementById('evTime').value;
+  if (!name || !date || !time) { showToast('⚠️ Заполните все поля'); return; }
+
+  const who = evType === 'mom' ? ['mom'] : selectedKids;
+  if (evType === 'kid' && who.length === 0) { showToast('⚠️ Выберите ребёнка'); return; }
+
+  const color = MEMBERS[who[0]]?.color || '#7c3aed';
+  const id = Date.now();
+  const ev = { id, name, date, time, who, color };
+  events.push(ev);
+  saveEvents();
+
+  if (evType === 'kid') sendTelegramNewEvent(ev);
+
+  // Reset
+  document.getElementById('evName').value = '';
+  document.getElementById('evDate').value = today();
+  document.getElementById('evTime').value = '10:00';
+  document.querySelectorAll('.kid-chip').forEach(c => c.classList.remove('selected'));
+  selectedKids = [];
+
+  showToast('✅ Событие добавлено!');
+  switchTab('home');
+}
+
+// ── SETTINGS ──
+function renderSettings() {
+  document.getElementById('botToken').value = settings.botToken || '';
+  document.getElementById('chatMom').value = settings.chatMom || '';
+  document.getElementById('chatAlikhan').value = settings.chatAlikhan || '';
+  document.getElementById('chatSara').value = settings.chatSara || '';
+  document.getElementById('chatMariyam').value = settings.chatMariyam || '';
+  updateNotifStatus();
+  updateTgStatus();
+}
+
+document.getElementById('saveSettings').onclick = () => {
+  settings.botToken = document.getElementById('botToken').value.trim();
+  settings.chatMom = document.getElementById('chatMom').value.trim();
+  settings.chatAlikhan = document.getElementById('chatAlikhan').value.trim();
+  settings.chatSara = document.getElementById('chatSara').value.trim();
+  settings.chatMariyam = document.getElementById('chatMariyam').value.trim();
+  saveSettings();
+  showToast('💾 Настройки сохранены!');
+};
+
+document.getElementById('testTelegram').onclick = async () => {
+  if (!settings.botToken) { showToast('⚠️ Введите токен бота'); return; }
+  const msg = '🏠 <b>Семейный штаб</b>\n✅ Тестовое сообщение — всё работает!';
+  const ok = await sendTelegram(msg);
+  const dot = document.getElementById('tgStatusDot');
+  const txt = document.getElementById('tgStatusText');
+  if (ok) {
+    dot.className = 'status-dot ok';
+    txt.textContent = 'Сообщения отправлены ✓';
+    showToast('📨 Тест отправлен!');
+  } else {
+    dot.className = 'status-dot err';
+    txt.textContent = 'Ошибка отправки';
+    showToast('❌ Ошибка отправки');
+  }
+};
+
+function updateTgStatus() {
+  const dot = document.getElementById('tgStatusDot');
+  const txt = document.getElementById('tgStatusText');
+  if (settings.botToken) {
+    dot.className = 'status-dot ok';
+    txt.textContent = 'Токен сохранён';
+  } else {
+    dot.className = 'status-dot';
+    txt.textContent = 'Не настроено';
+  }
+}
+
+document.getElementById('requestNotif').onclick = async () => {
+  if (!('Notification' in window)) { showToast('⚠️ Браузер не поддерживает уведомления'); return; }
+  const perm = await Notification.requestPermission();
+  updateNotifStatus();
+  if (perm === 'granted') showToast('✅ Уведомления разрешены!');
+};
+
+function updateNotifStatus() {
+  const dot = document.getElementById('notifDot');
+  const txt = document.getElementById('notifText');
+  if (!('Notification' in window)) { txt.textContent = 'Не поддерживается'; return; }
+  const p = Notification.permission;
+  dot.className = 'status-dot' + (p === 'granted' ? ' ok' : p === 'denied' ? ' err' : '');
+  txt.textContent = p === 'granted' ? 'Разрешены ✓' : p === 'denied' ? 'Запрещены' : 'Не настроены';
+}
+
+// ── Telegram ──
+async function sendTelegram(text) {
+  if (!settings.botToken) return false;
+  const token = settings.botToken;
+  const chats = [settings.chatMom, settings.chatAlikhan, settings.chatSara, settings.chatMariyam].filter(Boolean);
+  if (chats.length === 0) return false;
+  try {
+    await Promise.all(chats.map(chat_id =>
+      fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ chat_id, text, parse_mode: 'HTML' })
+      })
+    ));
+    return true;
+  } catch { return false; }
+}
+
+function sendTelegramNewEvent(ev) {
+  const names = ev.who.map(w => MEMBERS[w]?.name).join(', ');
+  const text = `🏠 <b>Семейный штаб</b>\n📅 Новое занятие!\n\n<b>${ev.name}</b>\n👤 ${names}\n📆 ${fmtDate(ev.date)} в ${ev.time}\n\n🔔 Напоминание придёт за 1 час`;
+  sendTelegram(text);
+}
+
+function sendTelegramReminder(ev) {
+  const names = ev.who.map(w => MEMBERS[w]?.name).join(', ');
+  const text = `🔔 <b>Напоминание!</b>\n\nЧерез 1 час:\n<b>${ev.name}</b>\n👤 ${names}\n⏰ ${ev.time}\n\nПора собираться! 🏃`;
+  sendTelegram(text);
+}
+
+// ── Notification checker ──
+function checkNotifications() {
+  const now = new Date();
+  const td = today();
+  events.filter(e => e.date === td && e.who.some(w => KIDS.includes(w))).forEach(ev => {
+    const [hh, mm] = ev.time.split(':').map(Number);
+    const evMins = hh * 60 + mm;
+    const nowMins = now.getHours() * 60 + now.getMinutes();
+    const diff = evMins - nowMins;
+    if (diff === 60 || diff === 59) {
+      const key = `nf_${ev.id}_${td}`;
+      if (!localStorage.getItem(key)) {
+        localStorage.setItem(key, '1');
+        sendTelegramReminder(ev);
+        showPopup(`🔔 Напоминание!`, `Через 1 час: ${ev.name}\n⏰ ${ev.time}`);
+        if (Notification.permission === 'granted') {
+          new Notification('🔔 Семейный штаб', { body: `Через 1 час: ${ev.name}`, icon: '' });
+        }
+      }
+    }
+  });
+}
+setInterval(checkNotifications, 30000);
+
+// ── Tab navigation ──
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`tab-${tab}`).classList.add('active');
+  document.querySelector(`.nav-btn[data-tab="${tab}"]`).classList.add('active');
+
+  // Who bar: hide on non-home
+  document.getElementById('whoBar').style.display = tab === 'home' ? 'flex' : 'none';
+
+  if (tab === 'home') renderHome();
+  if (tab === 'cal') renderCalendar();
+  if (tab === 'kids') renderKids();
+  if (tab === 'settings') renderSettings();
+}
+
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.onclick = () => switchTab(btn.dataset.tab);
+});
+
+// ── Who bar ──
+document.querySelectorAll('.who-chip').forEach(chip => {
+  chip.onclick = () => {
+    document.querySelectorAll('.who-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    currentWho = chip.dataset.who;
+    if (currentTab === 'home') renderHome();
+  };
+});
+
+// ── Calendar nav ──
+document.getElementById('calPrev').onclick = () => {
+  calDate.setMonth(calDate.getMonth()-1);
+  calSelected = null;
+  renderCalendar();
+};
+document.getElementById('calNext').onclick = () => {
+  calDate.setMonth(calDate.getMonth()+1);
+  calSelected = null;
+  renderCalendar();
+};
+
+// ── Init ──
+initAddForm();
+renderHome();
+
+// Add demo events if empty
+if (events.length === 0) {
+  const td = today();
+  const tom = tomorrow();
+  const seed = [
+    { id: 1, name: 'Карате', date: td, time: '16:00', who: ['alikhan'], color: '#2563eb' },
+    { id: 2, name: 'Балет', date: td, time: '17:30', who: ['sara','mariyam'], color: '#0d9488' },
+    { id: 3, name: 'Купить продукты', date: td, time: '11:00', who: ['mom'], color: '#be185d' },
+    { id: 4, name: 'Плавание', date: tom, time: '10:00', who: ['alikhan'], color: '#2563eb' },
+  ];
+  events.push(...seed);
+  saveEvents();
+  renderHome();
+}
+</script>
+</body>
+</html>
