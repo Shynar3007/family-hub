@@ -173,6 +173,7 @@
   }
   .ev-tag.date-tag { background: #e5e7eb; color: #374151; }
   .ev-tag.notif-tag { background: #fef3c7; color: #d97706; }
+  .ev-tag.repeat-tag { background: #e0f2fe; color: #0369a1; }
   .ev-del {
     border: none;
     background: #fee2e2;
@@ -639,6 +640,16 @@
       </div>
     </div>
 
+    <div class="form-group">
+      <label class="form-label">Повторение</label>
+      <div class="type-btns" style="flex-wrap:wrap;gap:8px">
+        <button class="type-btn active" data-repeat="none">Не повторять</button>
+        <button class="type-btn" data-repeat="weekly">Каждую неделю</button>
+        <button class="type-btn" data-repeat="daily">Каждый день</button>
+        <button class="type-btn" data-repeat="monthly">Каждый месяц</button>
+      </div>
+    </div>
+
     <div class="info-box">🔔 Уведомление придёт за 1 час всем участникам</div>
 
     <button class="save-btn" id="saveBtn">✅ Сохранить</button>
@@ -749,7 +760,56 @@ let currentTab = 'home';
 let calDate = new Date();
 let calSelected = null;
 let evType = 'kid';
+let evRepeat = 'none';
 let selectedKids = [];
+
+// ── Recurring events expander ──
+// Returns flat list of {date, ...ev} occurrences for a given date range
+function expandEvents(dateFrom, dateTo) {
+  const result = [];
+  const from = new Date(dateFrom), to = new Date(dateTo);
+  events.forEach(ev => {
+    const base = new Date(ev.date);
+    if (!ev.repeat || ev.repeat === 'none') {
+      if (ev.date >= dateFrom && ev.date <= dateTo) result.push(ev);
+      return;
+    }
+    // generate occurrences
+    let cur = new Date(base);
+    // advance to range start if needed
+    while (cur < from) {
+      cur = nextOccurrence(cur, ev.repeat);
+    }
+    while (cur <= to) {
+      const ds = dateStr(cur);
+      result.push({ ...ev, date: ds, _baseId: ev.id });
+      cur = nextOccurrence(cur, ev.repeat);
+    }
+  });
+  return result;
+}
+function nextOccurrence(d, repeat) {
+  const n = new Date(d);
+  if (repeat === 'daily') n.setDate(n.getDate() + 1);
+  else if (repeat === 'weekly') n.setDate(n.getDate() + 7);
+  else if (repeat === 'monthly') n.setMonth(n.getMonth() + 1);
+  return n;
+}
+function dateStr(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function eventsForDate(ds) {
+  return expandEvents(ds, ds);
+}
+function eventsForRange(from, to) {
+  return expandEvents(from, to);
+}
+function repeatLabel(repeat) {
+  if (repeat === 'weekly') return '🔁 еженед.';
+  if (repeat === 'daily') return '🔁 ежедн.';
+  if (repeat === 'monthly') return '🔁 ежемес.';
+  return '';
+}
 
 // ── Helpers ──
 function saveEvents() { localStorage.setItem(STORAGE_KEY, JSON.stringify(events)); }
@@ -794,6 +854,7 @@ function renderCard(ev, showDate = false) {
   const dateBadgeHtml = showDate
     ? `<span class="ev-tag date-tag">${dateBadge(ev.date)}</span>` : '';
   const notifHtml = isKid ? `<span class="ev-tag notif-tag">🔔 за 1 ч</span>` : '';
+  const repeatHtml = ev.repeat && ev.repeat !== 'none' ? `<span class="ev-tag repeat-tag">${repeatLabel(ev.repeat)}</span>` : '';
   const tagStyle = `background:${color}`;
   return `
     <div class="event-card" style="--ev-color:${color}">
@@ -804,6 +865,7 @@ function renderCard(ev, showDate = false) {
           ${dateBadgeHtml}
           <span class="ev-tag" style="${tagStyle}">${names}</span>
           ${notifHtml}
+          ${repeatHtml}
         </div>
       </div>
       <button class="ev-del" onclick="deleteEvent(${ev.id})">✕</button>
@@ -823,13 +885,13 @@ function renderHome() {
   const greet = h < 12 ? 'Доброе утро 👋' : h < 18 ? 'Добрый день 👋' : 'Добрый вечер 👋';
   document.getElementById('greeting').textContent = greet;
 
-  const todayEvs = events.filter(e => e.date === today() && (currentWho === 'all' || e.who.includes(currentWho)));
+  const todayEvs = eventsForDate(today()).filter(e => currentWho === 'all' || e.who.includes(currentWho));
   const subText = todayEvs.length === 0
     ? 'Свободный день 😊'
     : `${todayEvs.length} ${todayEvs.length === 1 ? 'событие' : 'событий'} сегодня`;
   document.getElementById('greetSub').textContent = subText;
 
-  const tomEvs = events.filter(e => e.date === tomorrow() && (currentWho === 'all' || e.who.includes(currentWho)));
+  const tomEvs = eventsForDate(tomorrow()).filter(e => currentWho === 'all' || e.who.includes(currentWho));
 
   let html = '';
   html += `<div class="section-title">📆 Сегодня</div>`;
@@ -860,7 +922,10 @@ function renderCalendar() {
   const daysInMonth = new Date(y, m+1, 0).getDate();
   const td = today();
 
-  const eventDates = new Set(events.map(e => e.date));
+  // compute event dates including recurring ones for this month
+  const monthFrom = `${y}-${String(m+1).padStart(2,'0')}-01`;
+  const monthTo = `${y}-${String(m+1).padStart(2,'0')}-${String(daysInMonth).padStart(2,'0')}`;
+  const eventDates = new Set(eventsForRange(monthFrom, monthTo).map(e => e.date));
 
   let html = '';
   for (let i = 0; i < startDow; i++) html += `<div class="cal-day empty"></div>`;
@@ -876,9 +941,10 @@ function renderCalendar() {
   }
   document.getElementById('calDays').innerHTML = html;
 
-  // Events list
-  let evList = [...events].sort((a,b)=>a.date.localeCompare(b.date)||a.time.localeCompare(b.time));
-  if (calSelected) evList = evList.filter(e => e.date === calSelected);
+  // Events list — expand recurring events
+  const calFrom = calSelected || monthFrom;
+  const calTo = calSelected || monthTo;
+  let evList = eventsForRange(calFrom, calTo).sort((a,b)=>a.date.localeCompare(b.date)||a.time.localeCompare(b.time));
   let evHtml = '';
   if (calSelected) {
     evHtml += `<div class="section-title">📌 ${dateBadge(calSelected)}</div>`;
@@ -902,7 +968,10 @@ function renderKids() {
   let html = '';
   KIDS.forEach(kid => {
     const m = MEMBERS[kid];
-    const kidEvs = events.filter(e => e.who.includes(kid)).sort((a,b)=>a.date.localeCompare(b.date)||a.time.localeCompare(b.time));
+    // Show next 60 days of recurring events for kids
+    const kidFrom = today();
+    const kidTo = (() => { const d = new Date(); d.setDate(d.getDate()+60); return dateStr(d); })();
+    const kidEvs = eventsForRange(kidFrom, kidTo).filter(e => e.who.includes(kid)).sort((a,b)=>a.date.localeCompare(b.date)||a.time.localeCompare(b.time));
     html += `<div class="kid-card">
       <div class="kid-header">
         <div class="kid-avatar" style="background:${m.color}">${m.emoji}</div>
@@ -942,6 +1011,15 @@ function initAddForm() {
       btn.classList.add('active');
       evType = btn.dataset.type;
       document.getElementById('kidsSelectGroup').style.display = evType === 'kid' ? 'block' : 'none';
+    };
+  });
+
+  // Repeat buttons
+  document.querySelectorAll('[data-repeat]').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('[data-repeat]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      evRepeat = btn.dataset.repeat;
     };
   });
 
@@ -997,7 +1075,7 @@ function saveEvent() {
 
   const color = MEMBERS[who[0]]?.color || '#7c3aed';
   const id = Date.now();
-  const ev = { id, name, date, time, who, color };
+  const ev = { id, name, date, time, who, color, repeat: evRepeat };
   events.push(ev);
   saveEvents();
 
@@ -1009,6 +1087,9 @@ function saveEvent() {
   document.getElementById('evTime').value = '10:00';
   document.querySelectorAll('.kid-chip').forEach(c => c.classList.remove('selected'));
   selectedKids = [];
+  evRepeat = 'none';
+  document.querySelectorAll('[data-repeat]').forEach(b => b.classList.remove('active'));
+  document.querySelector('[data-repeat="none"]').classList.add('active');
 
   showToast('✅ Событие добавлено!');
   switchTab('home');
@@ -1114,7 +1195,7 @@ function sendTelegramReminder(ev) {
 function checkNotifications() {
   const now = new Date();
   const td = today();
-  events.filter(e => e.date === td && e.who.some(w => KIDS.includes(w))).forEach(ev => {
+  eventsForDate(td).filter(e => e.who.some(w => KIDS.includes(w))).forEach(ev => {
     const [hh, mm] = ev.time.split(':').map(Number);
     const evMins = hh * 60 + mm;
     const nowMins = now.getHours() * 60 + now.getMinutes();
